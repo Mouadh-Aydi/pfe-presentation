@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "REMEdion - PFE Presentation",
-  description: "Intelligent Self-Healing System for Cloud Infrastructure",
+  title: "Microservices-Based Hybrid RAG System for OpenShift Documentation",
+  description: "Graduation defense presentation for a microservices-based hybrid RAG documentation assistant deployed on OpenShift.",
 }
 
 export default function RootLayout({

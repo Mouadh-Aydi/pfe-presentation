@@ -63,3 +63,106 @@
 .text-gradient {
   @apply bg-clip-text text-transparent;
 }
+
+@layer components {
+  .presentation-light {
+    color: #0f172a;
+    background: #f8fafc;
+  }
+
+  .presentation-light [class*="bg-slate-950"],
+  .presentation-light [class*="bg-slate-900"],
+  .presentation-light [class*="bg-black"],
+  .presentation-light [class*="bg-white/10"],
+  .presentation-light [class*="bg-white/5"],
+  .presentation-light [class*="bg-white/["] {
+    background-color: rgba(255, 255, 255, 0.92) !important;
+  }
+
+  .presentation-light [class*="bg-red-950"],
+  .presentation-light [class*="bg-red-500/10"],
+  .presentation-light [class*="bg-red-500/15"] {
+    background-color: rgba(254, 242, 242, 0.88) !important;
+  }
+
+  .presentation-light [class*="bg-cyan-500/10"],
+  .presentation-light [class*="bg-blue-50"] {
+    background-color: rgba(236, 254, 255, 0.86) !important;
+  }
+
+  .presentation-light [class*="bg-green-500/10"] {
+    background-color: rgba(240, 253, 244, 0.9) !important;
+  }
+
+  .presentation-light [class*="border-white/"],
+  .presentation-light [class*="border-red-400/"],
+  .presentation-light [class*="border-red-300/"] {
+    border-color: rgba(203, 213, 225, 0.9) !important;
+  }
+
+  .presentation-light [class*="text-white"],
+  .presentation-light [class*="text-slate-100"],
+  .presentation-light [class*="text-slate-200"],
+  .presentation-light [class*="text-slate-300"] {
+    color: #334155 !important;
+  }
+
+  .presentation-light [class*="text-slate-400"] {
+    color: #64748b !important;
+  }
+
+  .presentation-light [class*="text-red-50"],
+  .presentation-light [class*="text-red-100"],
+  .presentation-light [class*="text-red-200"],
+  .presentation-light [class*="text-red-300"] {
+    color: #b91c1c !important;
+  }
+
+  .presentation-light [class*="text-cyan-100"],
+  .presentation-light [class*="text-cyan-200"],
+  .presentation-light [class*="text-cyan-300"] {
+    color: #0369a1 !important;
+  }
+
+  .presentation-light [class*="text-green-100"],
+  .presentation-light [class*="text-green-200"],
+  .presentation-light [class*="text-green-300"] {
+    color: #047857 !important;
+  }
+
+  .presentation-light [class*="text-purple-300"] {
+    color: #6d28d9 !important;
+  }
+
+  .presentation-light thead [class*="text-white"],
+  .presentation-light [class*="bg-red-600"][class*="text-white"],
+  .presentation-light [class*="bg-red-700"][class*="text-white"],
+  .presentation-light [class*="bg-slate-900"][class*="text-white"] {
+    color: #ffffff !important;
+  }
+
+  .presentation-light pre {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1;
+  }
+
+  .presentation-light p,
+  .presentation-light li {
+    font-size: clamp(1rem, 0.58rem + 0.5vw, 1.125rem);
+  }
+
+  .presentation-light [class*="text-xs"] {
+    font-size: 0.875rem !important;
+  }
+
+  .presentation-light [class*="text-sm"] {
+    font-size: 1rem !important;
+  }
+
+  .presentation-light [class*="shadow-black"],
+  .presentation-light [class*="shadow-red-950"] {
+    --tw-shadow-color: rgba(148, 163, 184, 0.35) !important;
+    --tw-shadow: var(--tw-shadow-colored) !important;
+  }
+}

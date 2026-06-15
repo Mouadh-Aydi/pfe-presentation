@@ -5,13 +5,14 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { ChevronLeft, ChevronRight, Home, Menu, Maximize, Minimize } from "lucide-react"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { useEffect, useState } from "react" // Import useEffect and useState
+import { useEffect, useRef, useState } from "react"
 
 interface PresentationLayoutProps {
   slides: React.ReactNode[]
   currentSlide: number
   setCurrentSlide: (slide: number) => void
   totalSlides: number
+  mainSlideCount: number
   slideTitles: string[]
 }
 
@@ -20,11 +21,16 @@ export default function PresentationLayout({
   currentSlide,
   setCurrentSlide,
   totalSlides,
+  mainSlideCount,
   slideTitles,
 }: PresentationLayoutProps) {
   const [isFullScreen, setIsFullScreen] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
-  const progressValue = ((currentSlide + 1) / totalSlides) * 100
+  const slideContainerRef = useRef<HTMLElement>(null)
+  const isBackupSlide = currentSlide >= mainSlideCount
+  const backupIndex = currentSlide - mainSlideCount + 1
+  const backupCount = totalSlides - mainSlideCount
+  const progressValue = Math.min(((currentSlide + 1) / mainSlideCount) * 100, 100)
 
   const goToNextSlide = () => {
     setCurrentSlide(Math.min(currentSlide + 1, totalSlides - 1))
@@ -36,6 +42,14 @@ export default function PresentationLayout({
 
   const goToSlide = (index: number) => {
     setCurrentSlide(index)
+  }
+
+  const isTypingTarget = (target: EventTarget | null) => {
+    const el = target as HTMLElement | null
+    if (!el) return false
+
+    const tag = el.tagName?.toLowerCase()
+    return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable
   }
 
   // Full-screen toggle function
@@ -59,16 +73,58 @@ export default function PresentationLayout({
     }
   }
 
-  // Effect for keyboard navigation and full-screen change listener
   useEffect(() => {
-    // Set mounted to true on client side
     setIsMounted(true)
-    
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") {
-        goToNextSlide()
-      } else if (event.key === "ArrowLeft") {
-        goToPrevSlide()
+  }, [])
+
+  useEffect(() => {
+    if (isMounted) {
+      slideContainerRef.current?.focus({ preventScroll: true })
+    }
+  }, [isMounted, currentSlide])
+
+  useEffect(() => {
+    const nextKeys = ["PageDown", "ArrowRight", " ", "Spacebar", "Enter"]
+    const prevKeys = ["PageUp", "ArrowLeft", "Backspace"]
+    const noScrollKeys = ["PageDown", "PageUp", " ", "Spacebar", "ArrowUp", "ArrowDown", "ArrowRight", "ArrowLeft", "Backspace", "Home", "End"]
+
+    const handleKeyDown = async (event: KeyboardEvent) => {
+      if (isTypingTarget(event.target)) return
+
+      // Debug PP1000 presenter mappings while testing:
+      // console.log("Presenter key:", event.key)
+
+      if (noScrollKeys.includes(event.key)) {
+        event.preventDefault()
+      }
+
+      if (nextKeys.includes(event.key)) {
+        setCurrentSlide(Math.min(currentSlide + 1, totalSlides - 1))
+        return
+      }
+
+      if (prevKeys.includes(event.key)) {
+        setCurrentSlide(Math.max(currentSlide - 1, 0))
+        return
+      }
+
+      if (event.key === "Home") {
+        setCurrentSlide(0)
+        return
+      }
+
+      if (event.key === "End") {
+        setCurrentSlide(totalSlides - 1)
+        return
+      }
+
+      if (event.key === "Escape" && document.fullscreenElement && document.exitFullscreen) {
+        event.preventDefault()
+        try {
+          await document.exitFullscreen()
+        } catch (err) {
+          console.error(`Error attempting to exit full-screen mode: ${(err as Error).message} (${(err as Error).name})`)
+        }
       }
     }
 
@@ -76,19 +132,18 @@ export default function PresentationLayout({
       setIsFullScreen(!!document.fullscreenElement)
     }
 
-    document.addEventListener("keydown", handleKeyDown)
+    window.addEventListener("keydown", handleKeyDown)
     document.addEventListener("fullscreenchange", handleFullScreenChange)
 
-    // Cleanup
     return () => {
-      document.removeEventListener("keydown", handleKeyDown)
+      window.removeEventListener("keydown", handleKeyDown)
       document.removeEventListener("fullscreenchange", handleFullScreenChange)
     }
-  }, [currentSlide, totalSlides]) // Add dependencies
+  }, [currentSlide, setCurrentSlide, totalSlides])
 
   return (
-    <div className="flex flex-col h-screen bg-gradient-to-br from-background via-blue-50 to-secondary/10 dark:from-slate-900 dark:via-slate-800 dark:to-blue-900/30">
-      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex-shrink-0">
+    <div className="flex h-screen flex-col bg-gradient-to-br from-[#f8fafc] via-white to-cyan-50 text-slate-900">
+      <header className="sticky top-0 z-50 w-full flex-shrink-0 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-white/85">
         <div className="container flex h-16 max-w-screen-2xl items-center justify-between px-4 md:px-6">
           <div className="flex items-center gap-1 md:gap-2">
             {isMounted && (
@@ -111,7 +166,7 @@ export default function PresentationLayout({
                           // Consider closing the sheet after navigation on mobile
                           // This requires passing the sheet's open/setOpen state down or using a ref
                         }}
-                        className="justify-start"
+                className="justify-start text-left"
                       >
                         {index + 1}. {title}
                       </Button>
@@ -127,7 +182,7 @@ export default function PresentationLayout({
             )}
             {isMounted && (
               <span className="text-md font-bold text-muted-foreground hidden md:block">
-                Diapo {currentSlide + 1} sur {totalSlides}
+                {isBackupSlide ? `Backup Q&A ${backupIndex}/${backupCount}` : `Diapo ${currentSlide + 1} sur ${mainSlideCount}`}
               </span>
             )}
           </div>
@@ -172,12 +227,12 @@ export default function PresentationLayout({
             )}
           </div>
         </div>
-        <div className="md:hidden p-2 border-t border-border/40">
+        <div className="border-t border-slate-200 p-2 md:hidden">
           <div className="flex items-center justify-between">
             {isMounted && (
               <>
                 <span className="text-xs font-medium text-muted-foreground">
-                  Slide {currentSlide + 1}/{totalSlides}
+                  {isBackupSlide ? `Backup Q&A ${backupIndex}/${backupCount}` : `Slide ${currentSlide + 1}/${mainSlideCount}`}
                 </span>
                 <Progress value={progressValue} className="w-1/2 h-1.5" />
               </>
@@ -186,7 +241,13 @@ export default function PresentationLayout({
         </div>
       </header>
 
-      <main className="flex-1 min-h-0">{isMounted ? slides[currentSlide] : <div className="p-8 h-full flex items-center justify-center">Loading...</div>}</main>
+      <main
+        ref={slideContainerRef}
+        tabIndex={0}
+        className="min-h-0 flex-1 outline-none"
+      >
+        {isMounted ? slides[currentSlide] : <div className="flex h-full items-center justify-center p-8">Loading...</div>}
+      </main>
 
     
     </div>
